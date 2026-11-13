@@ -7,6 +7,9 @@ on:
 env:
   TRUNK_VERSION: 0.22.1
   TRUNK_SHA256: "2ab8d548fd5ed9cda50906f61fd8654204e7893bd52ebbfd90533862b7d71ee1"
+  # Die Namensaufloesung in den Job-Containern setzt gelegentlich aus.
+  CARGO_NET_RETRY: 10
+  RUSTUP_MAX_RETRIES: 10
 
 jobs:
   # Kern testen, Web-Fassung bauen und (nur bei Push auf main) auf docker-gaia ausrollen.
@@ -17,10 +20,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Rust und Trunk
         run: |
-          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --target wasm32-unknown-unknown
+          get() { curl --proto '=https' --tlsv1.2 -sSfL --retry 6 --retry-delay 5 --retry-all-errors "$@"; }
+          get -o /tmp/rustup.sh https://sh.rustup.rs
+          sh /tmp/rustup.sh -y --profile minimal --target wasm32-unknown-unknown
           . "$HOME/.cargo/env"
           rustc --version
-          curl -sSfL -o /tmp/trunk.tgz "https://github.com/trunk-rs/trunk/releases/download/v${TRUNK_VERSION}/trunk-x86_64-unknown-linux-gnu.tar.gz"
+          get -o /tmp/trunk.tgz "https://github.com/trunk-rs/trunk/releases/download/v${TRUNK_VERSION}/trunk-x86_64-unknown-linux-gnu.tar.gz"
           echo "${TRUNK_SHA256}  /tmp/trunk.tgz" | sha256sum -c -
           tar -xzf /tmp/trunk.tgz -C "$HOME/.cargo/bin" trunk
           trunk --version
@@ -31,7 +36,13 @@ jobs:
       - name: Web-Fassung bauen
         run: |
           . "$HOME/.cargo/env"
-          cd crates/web && trunk build --release --locked
+          cd crates/web
+          # Trunk laedt beim ersten Lauf wasm-bindgen und wasm-opt nach.
+          for attempt in 1 2 3; do
+            trunk build --release --locked && break
+            [ "$attempt" -lt 3 ] || exit 1
+            sleep 10
+          done
       - name: nginx-Konfiguration und gepackte Dateien
         run: |
           python3 scripts/nginx-conf.py
