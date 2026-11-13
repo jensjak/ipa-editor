@@ -11,6 +11,11 @@ Nachfolger des alten Electron-Programms
 [jensjak/ipa-editor](https://github.com/jensjak/ipa-editor); das teegrüne
 Aussehen mit dem orangefarbenen IPA-Knopf stammt von dort.
 
+## Herunterladen
+
+Fertige Pakete für Windows (x64, ARM64), Linux und Android liegen unter
+[Releases](https://github.com/jensjak/ipa-editor/releases).
+
 ## Was er kann
 
 **Palette**
