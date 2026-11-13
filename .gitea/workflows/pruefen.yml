@@ -1,0 +1,58 @@
+name: Pruefen
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  TRUNK_VERSION: 0.22.1
+  TRUNK_SHA256: "2ab8d548fd5ed9cda50906f61fd8654204e7893bd52ebbfd90533862b7d71ee1"
+
+jobs:
+  # Kern testen, Web-Fassung bauen und (nur bei Push auf main) auf docker-gaia ausrollen.
+  # Der Runner reicht den Docker-Socket von docker-gaia durch; Portainer kann ueber den Agent nicht bauen.
+  pruefen:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust und Trunk
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --target wasm32-unknown-unknown
+          . "$HOME/.cargo/env"
+          rustc --version
+          curl -sSfL -o /tmp/trunk.tgz "https://github.com/trunk-rs/trunk/releases/download/v${TRUNK_VERSION}/trunk-x86_64-unknown-linux-gnu.tar.gz"
+          echo "${TRUNK_SHA256}  /tmp/trunk.tgz" | sha256sum -c -
+          tar -xzf /tmp/trunk.tgz -C "$HOME/.cargo/bin" trunk
+          trunk --version
+      - name: Kern testen
+        run: |
+          . "$HOME/.cargo/env"
+          cargo test --locked -p ipa-core
+      - name: Web-Fassung bauen
+        run: |
+          . "$HOME/.cargo/env"
+          cd crates/web && trunk build --release --locked
+      - name: nginx-Konfiguration und gepackte Dateien
+        run: |
+          python3 scripts/nginx-conf.py
+          ls -la dist | head -30
+      - name: Image bauen
+        if: gitea.event_name == 'push'
+        run: docker build --pull -t ipa-editor:latest --label "org.opencontainers.image.revision=${{ gitea.sha }}" .
+      - name: Container tauschen
+        if: gitea.event_name == 'push'
+        run: |
+          docker compose -p ipa-editor -f compose.yaml up -d --no-build
+          for i in $(seq 1 20); do
+            s=$(docker inspect -f '{{.State.Health.Status}}' ipa-editor); echo "health: $s"
+            [ "$s" = healthy ] && exit 0; sleep 3
+          done
+          docker logs --tail 30 ipa-editor; exit 1
+      - name: Alte Images aufraeumen
+        if: gitea.event_name == 'push'
+        run: docker image prune -f --filter label=app=ipa-editor
+      - name: Bei Fehler melden
+        if: failure()
+        run: |
+          curl -s -H "Authorization: Bearer ${{ secrets.NTFY_TOKEN }}" -H "Title: CI rot: ipa-editor" \
+            -d "Pruefung oder Ausrollen fehlgeschlagen: ${{ gitea.server_url }}/${{ gitea.repository }}/actions" "${{ vars.NTFY_URL }}" || true

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#38433f">
+<meta name="description" content="Editor für phonetische Umschrift: IPA-Palette, X-SAMPA, Markdown, Interlinearglossen.">
+<title>IPA-Editor</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link data-trunk rel="css" href="style.css">
+<link data-trunk rel="copy-dir" href="assets/fonts">
+<link data-trunk rel="copy-dir" href="assets/icons">
+<link data-trunk rel="copy-file" href="assets/manifest.webmanifest">
+<link data-trunk rel="copy-file" href="assets/sw.js">
+<link data-trunk rel="copy-file" href="assets/glue.js">
+<link data-trunk rel="rust" data-bin="ipa-web" data-wasm-opt="z" data-wasm-opt-params="--enable-bulk-memory --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals --enable-reference-types --enable-multivalue">
+<script src="glue.js"></script>
+</head>
+<body></body>
+</html>

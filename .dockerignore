@@ -1,0 +1,4 @@
+*
+!dist
+!deploy
+dist/.trunk-lock

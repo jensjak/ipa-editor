@@ -1,0 +1,36 @@
+.md { line-height: 1.6; overflow-wrap: break-word; }
+.md > :first-child { margin-top: 0; }
+.md > :last-child { margin-bottom: 0; }
+.md h1, .md h2, .md h3, .md h4, .md h5, .md h6 { line-height: 1.25; margin: 1.6em 0 .5em; font-weight: 700; color: var(--md-accent); }
+.md h1 { font-size: 1.7em; border-bottom: 2px solid var(--md-line); padding-bottom: .2em; }
+.md h2 { font-size: 1.35em; border-bottom: 1px solid var(--md-line); padding-bottom: .15em; }
+.md h3 { font-size: 1.15em; }
+.md h4, .md h5, .md h6 { font-size: 1em; }
+.md p, .md ul, .md ol, .md blockquote, .md pre, .md table, .md .gloss { margin: 0 0 1em; }
+.md ul, .md ol { padding-left: 1.6em; }
+.md li > p { margin-bottom: .4em; }
+.md li:has(> input[type="checkbox"]) { list-style: none; margin-left: -1.3em; }
+.md li > input[type="checkbox"] { margin-right: .4em; }
+.md a { color: inherit; text-decoration-color: var(--md-muted); text-underline-offset: .15em; }
+.md blockquote { margin-left: 0; padding: .1em 0 .1em 1em; border-left: 4px solid var(--md-line); color: var(--md-muted); }
+.md code { font-family: ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace; font-size: .86em; background: var(--md-soft); padding: .1em .35em; border-radius: 4px; }
+.md pre { background: var(--md-soft); padding: .8em 1em; border-radius: 8px; overflow-x: auto; }
+.md pre code { background: none; padding: 0; }
+.md hr { border: 0; border-top: 2px solid var(--md-line); margin: 2em 0; }
+.md img { max-width: 100%; height: auto; }
+.md table { border-collapse: collapse; display: block; max-width: 100%; overflow-x: auto; width: max-content; }
+.md th, .md td { border: 1px solid var(--md-line); padding: .3em .7em; text-align: left; }
+.md th { background: var(--md-soft); }
+.md sup { line-height: 0; }
+.md .footnote-definition { font-size: .9em; display: flex; gap: .5em; margin-bottom: .4em; }
+.md .footnote-definition p { margin: 0; }
+.md .footnote-definition-label { font-size: 1em; vertical-align: baseline; }
+.md .footnote-definition-label::after { content: "."; }
+.md .gloss { padding-left: 1em; border-left: 4px solid var(--md-line); }
+.md .gl-cap { font-size: .85em; color: var(--md-muted); margin-bottom: .2em; }
+.md .gl-words { display: flex; flex-wrap: wrap; column-gap: 1.1em; row-gap: .5em; }
+.md .gl-w { display: flex; flex-direction: column; }
+.md .gl-0 { font-style: italic; }
+.md .gl-1, .md .gl-2 { font-size: .92em; }
+.md .gl-ft { margin-top: .3em; }
+.md .sc { font-variant-caps: small-caps; letter-spacing: .03em; }

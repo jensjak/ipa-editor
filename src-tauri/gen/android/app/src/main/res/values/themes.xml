@@ -1,0 +1,7 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Hintergrund in der Farbe der Kopfzeile: sichtbar hinter Status- und
+         Navigationsleiste und beim Start, bevor die Webansicht gezeichnet hat. -->
+    <style name="Theme.ipa_editor" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/bar</item>
+    </style>
+</resources>

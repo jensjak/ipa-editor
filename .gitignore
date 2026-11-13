@@ -1,0 +1,11 @@
+/target/
+/dist/
+/src-tauri/target/
+/src-tauri/gen/schemas/
+/release/
+*.keystore
+*.jks
+keystore.properties
+.env
+/deploy/default.conf
+/.cache/

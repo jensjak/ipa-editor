@@ -1,0 +1,44 @@
+# Vorlage; scripts/nginx-conf.py setzt die Prüfsumme des Startskripts ein
+# und schreibt deploy/default.conf.
+server {
+    listen 80;
+    server_tokens off;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+    charset utf-8;
+    charset_types text/css application/javascript application/manifest+json image/svg+xml;
+
+    # Vorab gepackte Dateien (*.gz) ausliefern, sonst beim Ausliefern packen.
+    gzip_static on;
+    gzip on;
+    gzip_types text/css application/javascript application/json application/manifest+json application/wasm image/svg+xml;
+
+    set $csp "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' '@SCRIPT_HASH@'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'";
+
+    add_header Content-Security-Policy $csp always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy no-referrer always;
+    add_header Cache-Control "no-cache";
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+    # Dateien mit Prüfsumme im Namen ändern sich nie.
+    location ~ "-[0-9a-f]{16}(_bg)?\.(js|wasm|css)$" {
+        add_header Content-Security-Policy $csp always;
+        add_header X-Content-Type-Options nosniff always;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+
+    location = /manifest.webmanifest {
+        types { }
+        default_type application/manifest+json;
+    }
+
+    location /fonts/ {
+        add_header X-Content-Type-Options nosniff always;
+        add_header Cache-Control "public, max-age=2592000";
+    }
+}

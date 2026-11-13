@@ -1,0 +1,63 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "IPA-Editor",
+  "mainBinaryName": "ipa-editor",
+  "version": "0.1.0",
+  "identifier": "com.jensjakob.ipaeditor",
+  "build": {
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "IPA-Editor",
+        "width": 1180,
+        "height": 800,
+        "minWidth": 340,
+        "minHeight": 420,
+        "dragDropEnabled": false
+      }
+    ],
+    "security": {
+      "csp": {
+        "default-src": "'self'",
+        "script-src": "'self' 'wasm-unsafe-eval'",
+        "style-src": "'self' 'unsafe-inline'",
+        "img-src": "'self' data: blob: https: http:",
+        "font-src": "'self' data:",
+        "connect-src": "'self' ipc: http://ipc.localhost"
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["deb", "nsis"],
+    "category": "Education",
+    "shortDescription": "Editor für Texte mit Lautschrift (IPA)",
+    "longDescription": "Markdown-Editor mit IPA-Palette, X-SAMPA-Eingabe, Vorschau, Interlinearglossen und Werkzeugen für Lautschrift. Läuft ohne Server und ohne Netz.",
+    "copyright": "© 2026 Jens Jakob, MIT-Lizenz",
+    "license": "MIT",
+    "homepage": "https://github.com/jensjak/ipa-editor",
+    "publisher": "Jens Jakob",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper" },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["German", "English"],
+        "displayLanguageSelector": false
+      }
+    },
+    "linux": {
+      "deb": { "section": "editors" }
+    }
+  }
+}
