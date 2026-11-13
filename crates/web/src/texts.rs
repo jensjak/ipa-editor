@@ -210,7 +210,7 @@ Die Rechtschreibprüfung ist anfangs ausgeschaltet. Sie stammt vom System; ob da
 
 ## Kontakt
 
-Verantwortlich ist der Entwickler, Jens Jakob, erreichbar über die Adresse, die im Store-Eintrag der App steht.
+Verantwortlich für die App ist Jens Frank Jakob. Fragen zum Datenschutz gehen an github.com/jensjak/ipa-editor/issues.
 "#;
 
 const PRIVACY_EN: &str = r#"The IPA Editor collects no data about you. There is no account, no advertising, no usage analytics and no crash reporting.
@@ -238,5 +238,5 @@ Spell checking is off at first. It is provided by the system; whether text is tr
 
 ## Contact
 
-The developer, Jens Jakob, is responsible for the app and can be reached at the address given in the app's store listing.
+Jens Frank Jakob is responsible for the app. Questions about privacy can be sent to github.com/jensjak/ipa-editor/issues.
 "#;

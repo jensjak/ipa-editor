@@ -1,4 +1,4 @@
-package com.jensjakob.ipaeditor
+package com.jensfrankjakob.ipaeditor
 
 import android.graphics.Color
 import android.os.Bundle

@@ -4,10 +4,10 @@ members = ["crates/core", "crates/web"]
 exclude = ["src-tauri"]
 
 [workspace.package]
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 license = "MIT"
-authors = ["Jens Jakob"]
+authors = ["Jens Frank Jakob"]
 repository = "https://github.com/jensjak/ipa-editor"
 
 [profile.release]
