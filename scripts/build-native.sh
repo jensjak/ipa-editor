@@ -55,8 +55,9 @@ run() { # run <image> [docker-Optionen …]; das Skript kommt über die Standard
 linux() {
   run rust:1-bookworm <<'EOS'
 pkg libwebkit2gtk-4.1-dev libssl-dev librsvg2-dev file
-cargo tauri build --bundles deb,rpm
 B=$CARGO_TARGET_DIR/release/bundle
+rm -rf "$B" # sonst liegen dort noch die Pakete der vorigen Version
+cargo tauri build --bundles deb,rpm
 cp "$B"/deb/*.deb /out/ipa-editor-linux-amd64.deb
 cp "$B"/rpm/*.rpm /out/ipa-editor-linux-x86_64.rpm
 # Ohne Paketverwaltung: tar -xzf … -C ~/.local --strip-components=1
@@ -75,6 +76,7 @@ export XWIN_CACHE_DIR=/cache/xwin
 for pair in x86_64:x64 aarch64:arm64; do
   target=${pair%%:*}-pc-windows-msvc
   name=${pair##*:}
+  rm -rf "$CARGO_TARGET_DIR/$target/release/bundle"
   cargo tauri build --runner cargo-xwin --target "$target" --bundles nsis
   cp "$CARGO_TARGET_DIR/$target"/release/bundle/nsis/*.exe "/out/ipa-editor-setup-$name.exe"
   cp "$CARGO_TARGET_DIR/$target/release/ipa-editor.exe" "/out/ipa-editor-$name.exe"
