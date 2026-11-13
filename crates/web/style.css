@@ -293,8 +293,10 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action
 .vcol1 { left: 50%; }
 .vcol2 { left: calc(100% - var(--vpx)); }
 .vrow { display: none; left: 0; top: calc(var(--vpy) + (100% - 2 * var(--vpy)) * var(--y)); transform: translateY(-50%); text-transform: none; letter-spacing: 0; }
+/* Die Zeilennamen stehen links neben dem Trapez, sonst verdeckt sie die oberste Reihe. */
 @container pal (min-width: 540px) {
-  .vrow { display: block; }
+  .vwrap { padding-left: 76px; }
+  .vrow { display: block; left: -76px; }
 }
 
 /* Suche */

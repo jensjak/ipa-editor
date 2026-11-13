@@ -1,18 +1,22 @@
 #!/usr/bin/env bash
 # Baut die nativen Pakete in frischen Docker-Containern.
 #
-#   bash scripts/build-native.sh [linux] [windows] [android]    (ohne Angabe: alle drei)
+#   bash scripts/build-native.sh [linux] [windows] [android] [play]
+#
+# Ohne Angabe: linux, windows und android. "play" baut das App-Bundle (.aab)
+# für Google Play mit den Architekturen arm64, armv7 und x86_64.
 #
 # Voraussetzungen: Docker und ein fertiges Web-Bündel in dist/
 # (cd crates/web && trunk build --release). Der Quelltext wird nur gelesen;
 # die Pakete landen in release/.
 #
 # Werkzeuge, Windows- und Android-SDK und Kompilate bleiben in $IPA_CACHE
-# (Standard: .cache/, rund 7 GB) liegen, damit weitere Läufe schnell sind. Der
+# (Standard: .cache/, rund 10 GB) liegen, damit weitere Läufe schnell sind. Der
 # Ordner gehört root und darf jederzeit gelöscht werden.
 #
 # Android signieren: ANDROID_KEYSTORE (Pfad), ANDROID_KEYSTORE_PASSWORD und
-# ANDROID_KEY_ALIAS setzen; sonst entsteht ipa-editor-unsigned.apk.
+# ANDROID_KEY_ALIAS setzen; sonst entstehen ipa-editor-unsigned.apk und
+# ipa-editor-unsigned.aab.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$PWD
@@ -79,13 +83,14 @@ done_
 EOS
 }
 
-android() {
+# Gemeinsamer Teil für APK und App-Bundle: MODE=apk oder MODE=aab.
+android_build() {
   local sign=()
   if [ -n "${ANDROID_KEYSTORE:-}" ]; then
     : "${ANDROID_KEYSTORE_PASSWORD:?fehlt}" "${ANDROID_KEY_ALIAS:?fehlt}"
     sign=(-v "$(realpath "$ANDROID_KEYSTORE")":/keystore:ro -e ANDROID_KEYSTORE_PASSWORD -e ANDROID_KEY_ALIAS)
   fi
-  run rust:1-trixie "${sign[@]}" <<'EOS'
+  run rust:1-trixie -e MODE="$1" "${sign[@]}" <<'EOS'
 NDK=28.2.13676358
 pkg openjdk-21-jdk-headless sdkmanager unzip
 export ANDROID_HOME=/cache/android-sdk GRADLE_USER_HOME=/cache/gradle
@@ -93,33 +98,66 @@ export NDK_HOME=$ANDROID_HOME/ndk/$NDK JAVA_HOME=$(echo /usr/lib/jvm/java-21-ope
 mkdir -p "$ANDROID_HOME"
 [ -d "$NDK_HOME" ] || sdkmanager platform-tools "platforms;android-36" "build-tools;36.0.0" "ndk;$NDK"
 yes | sdkmanager --licenses >/dev/null 2>&1 || true
-rustup target add aarch64-linux-android
 chmod +x gen/android/gradlew
-# Gradle lädt beim ersten Lauf viel nach; ein Netzfehler soll nicht alles kosten.
-for attempt in 1 2 3; do
-  cargo tauri android build --apk --target aarch64 --ci && break
-  [ "$attempt" -lt 3 ] || exit 1
-  sleep 5
-done
-APK=gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk
 BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-# Die Bibliothek liegt unkomprimiert in der APK und muss auf 16 KB ausgerichtet sein.
-"$BT/zipalign" -c -P 16 4 "$APK"
-if [ -f /keystore ]; then
-  "$BT/apksigner" sign --ks /keystore --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
-    --ks-key-alias "$ANDROID_KEY_ALIAS" --out /out/ipa-editor.apk "$APK"
-  rm -f /out/ipa-editor.apk.idsig
-  "$BT/apksigner" verify --print-certs /out/ipa-editor.apk | grep -E "DN|SHA-256"
+OUTPUTS=gen/android/app/build/outputs
+build() { # Gradle lädt beim ersten Lauf viel nach; ein Netzfehler soll nicht alles kosten.
+  for attempt in 1 2 3; do
+    cargo tauri android build --ci "$@" && return
+    sleep 5
+  done
+  exit 1
+}
+
+if [ "$MODE" = apk ]; then
+  rustup target add aarch64-linux-android
+  build --apk --target aarch64
+  APK=$OUTPUTS/apk/universal/release/app-universal-release-unsigned.apk
+  # Die Bibliothek liegt unkomprimiert in der APK und muss auf 16 KB ausgerichtet sein.
+  "$BT/zipalign" -c -P 16 4 "$APK"
+  "$BT/aapt2" dump badging "$APK" | grep -E "^package|^targetSdk|^minSdk|^native-code"
+  if [ -f /keystore ]; then
+    "$BT/apksigner" sign --ks /keystore --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
+      --ks-key-alias "$ANDROID_KEY_ALIAS" --out /out/ipa-editor.apk "$APK"
+    rm -f /out/ipa-editor.apk.idsig
+    "$BT/apksigner" verify --print-certs /out/ipa-editor.apk | grep -E "DN|SHA-256"
+  else
+    cp "$APK" /out/ipa-editor-unsigned.apk
+  fi
 else
-  cp "$APK" /out/ipa-editor-unsigned.apk
+  # Für Google Play: alle üblichen Architekturen in einem Bundle, Play verteilt
+  # daraus je Gerät die passende APK.
+  rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+  build --aab --target aarch64 armv7 x86_64
+  AAB=$OUTPUTS/bundle/universalRelease/app-universal-release.aab
+  unzip -l "$AAB" | grep -E "base/lib/|base/manifest/|BundleConfig"
+  # Play verlangt für 64-Bit-Bibliotheken Segmente mit 16 KB Ausrichtung.
+  rm -rf /tmp/aab && unzip -q "$AAB" "base/lib/*" -d /tmp/aab
+  for so in /tmp/aab/base/lib/arm64-v8a/*.so /tmp/aab/base/lib/x86_64/*.so; do
+    for align in $("$NDK_HOME"/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf -lW "$so" | awk '$1 == "LOAD" { print $NF }'); do
+      [ $((align % 16384)) -eq 0 ] || { echo "Nicht auf 16 KB ausgerichtet: $so ($align)" >&2; exit 1; }
+    done
+  done
+  if [ -f /keystore ]; then
+    # Upload-Schlüssel: Play prüft damit, dass das Bundle vom Entwickler stammt.
+    "$JAVA_HOME/bin/jarsigner" -keystore /keystore -storepass:env ANDROID_KEYSTORE_PASSWORD \
+      -sigalg SHA256withRSA -digestalg SHA-256 -signedjar /out/ipa-editor.aab "$AAB" "$ANDROID_KEY_ALIAS" >/dev/null
+    "$JAVA_HOME/bin/jarsigner" -verify /out/ipa-editor.aab | grep -E "^jar verified"
+    "$JAVA_HOME/bin/keytool" -printcert -jarfile /out/ipa-editor.aab | grep -E "Owner|SHA256:"
+  else
+    cp "$AAB" /out/ipa-editor-unsigned.aab
+  fi
 fi
 done_
 EOS
 }
 
+android() { android_build apk; }
+play() { android_build aab; }
+
 for target in "$@"; do
   case $target in
-    linux | windows | android) echo "== $target" && "$target" ;;
-    *) echo "Unbekanntes Ziel: $target (linux, windows, android)" >&2 && exit 1 ;;
+    linux | windows | android | play) echo "== $target" && "$target" ;;
+    *) echo "Unbekanntes Ziel: $target (linux, windows, android, play)" >&2 && exit 1 ;;
   esac
 done

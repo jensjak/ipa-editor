@@ -1,4 +1,4 @@
-//! Längere Texte: Begrüßungsdokument und Hilfe, jeweils deutsch und englisch.
+//! Längere Texte: Begrüßungsdokument, Hilfe und Datenschutz, jeweils deutsch und englisch.
 
 pub fn welcome(en: bool) -> &'static str {
     if en { WELCOME_EN } else { WELCOME_DE }
@@ -6,6 +6,11 @@ pub fn welcome(en: bool) -> &'static str {
 
 pub fn help(en: bool) -> &'static str {
     if en { HELP_EN } else { HELP_DE }
+}
+
+/// Aus diesem Text erzeugt `scripts/privacy-page.py` die Seite `assets/privacy.html`.
+pub fn privacy(en: bool) -> &'static str {
+    if en { PRIVACY_EN } else { PRIVACY_DE }
 }
 
 const WELCOME_DE: &str = r#"# Willkommen im IPA-Editor
@@ -127,7 +132,7 @@ Ohne diese Einstellung lässt sich eine Auswahl nachträglich umwandeln, in beid
 
 ## Speicherung
 
-Dokumente liegen im Speicher des Browsers oder der App auf diesem Gerät und werden bei jeder Eingabe gesichert. Es gibt kein Konto und keinen Abgleich zwischen Geräten. Wer Browserdaten löscht, löscht auch die Dokumente: wichtige Texte über das Menü als Datei sichern.
+Dokumente liegen im Speicher der App auf diesem Gerät und werden bei jeder Eingabe gesichert. Es gibt kein Konto und keinen Abgleich zwischen Geräten. Wer die Daten der App löscht oder sie deinstalliert, löscht auch die Dokumente: wichtige Texte über das Menü als Datei sichern.
 "#;
 
 const HELP_EN: &str = r#"## Palette
@@ -177,5 +182,61 @@ Headings with `#`, **bold** with `**`, *italic* with `*`, lists with `-` or `1.`
 
 ## Storage
 
-Documents live in the storage of the browser or app on this device and are saved on every keystroke. There is no account and no sync between devices. Clearing browser data also clears the documents: save important texts as files via the menu.
+Documents live in the app's storage on this device and are saved on every keystroke. There is no account and no sync between devices. Clearing the app's data or uninstalling it also removes the documents: save important texts as files via the menu.
+"#;
+
+const PRIVACY_DE: &str = r#"Der IPA-Editor erhebt keine Daten über dich. Es gibt kein Konto, keine Werbung, keine Nutzungsanalyse und keine Absturzberichte.
+
+## Was gespeichert wird
+
+Deine Dokumente, die Einstellungen und die zuletzt benutzten Zeichen liegen nur auf diesem Gerät, im Speicher der App. Nichts davon wird an den Entwickler oder an Dritte übertragen.
+
+Daten verlassen das Gerät nur, wenn du es selbst veranlasst: beim Sichern einer Datei, beim Kopieren oder beim Drucken.
+
+Unter Android gehören die Daten der App zur Gerätesicherung. Ist sie eingeschaltet, sichert Android sie in deinem Google-Konto.
+
+## Löschen
+
+Einzelne Dokumente löschst du in der Dokumentenliste. Alles auf einmal verschwindet, wenn du die Daten der App löschst oder sie deinstallierst.
+
+## Verbindungen ins Internet
+
+Die App arbeitet ohne Netz und baut von sich aus keine Verbindungen auf. Die Android-App hat die Berechtigung für den Internetzugriff nur für das, was du selbst auslöst:
+
+- Bindet ein Dokument ein Bild aus dem Internet ein, lädt die Vorschau es von dem Server, auf dem es liegt. Dieser Server sieht dabei wie bei jedem Abruf deine IP-Adresse.
+- Links aus der Vorschau öffnen sich im Browser.
+
+Die Rechtschreibprüfung ist anfangs ausgeschaltet. Sie stammt vom System; ob dabei Text übertragen wird, bestimmen dessen Einstellungen.
+
+## Kontakt
+
+Verantwortlich ist der Entwickler, Jens Jakob, erreichbar über die Adresse, die im Store-Eintrag der App steht.
+"#;
+
+const PRIVACY_EN: &str = r#"The IPA Editor collects no data about you. There is no account, no advertising, no usage analytics and no crash reporting.
+
+## What is stored
+
+Your documents, the settings and the recently used characters are kept on this device only, in the app's storage. None of it is transmitted to the developer or to third parties.
+
+Data leaves the device only when you make it do so: by saving a file, copying or printing.
+
+On Android the app's data is part of the device backup. If that is switched on, Android backs it up to your Google account.
+
+## Deleting
+
+Single documents are deleted in the document list. Everything is removed at once when you clear the app's data or uninstall it.
+
+## Internet connections
+
+The app works offline and opens no connections by itself. The Android app holds the internet permission only for what you trigger yourself:
+
+- If a document embeds an image from the internet, the preview loads it from the server that hosts it. As with any request, that server sees your IP address.
+- Links in the preview open in the browser.
+
+Spell checking is off at first. It is provided by the system; whether text is transmitted depends on its settings.
+
+## Contact
+
+The developer, Jens Jakob, is responsible for the app and can be reached at the address given in the app's store listing.
 "#;

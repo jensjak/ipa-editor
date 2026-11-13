@@ -51,6 +51,10 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
   if (req.mode === "navigate") {
+    // Nur die App selbst wird für den Offline-Start gemerkt, nicht die Datenschutzseite.
+    const path = new URL(req.url).pathname;
+    const base = new URL("./", location.href).pathname;
+    if (path !== base && path !== base + "index.html") return;
     e.respondWith(
       fetch(req).then((res) => {
         if (res.ok) {

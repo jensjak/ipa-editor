@@ -33,6 +33,7 @@ jobs:
         run: |
           . "$HOME/.cargo/env"
           cargo test --locked -p ipa-core
+          python3 scripts/privacy-page.py --check
       - name: Web-Fassung bauen
         run: |
           . "$HOME/.cargo/env"

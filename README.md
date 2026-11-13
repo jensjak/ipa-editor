@@ -72,7 +72,9 @@ crates/web    ipa-web    Oberfläche mit Leptos, wird zu WebAssembly gebaut (Tru
 src-tauri     ipa-editor Hülle mit Tauri 2 für Windows, Linux und Android;
                          bettet das fertige Web-Bündel (dist/) ein
 deploy        nginx-Vorlage für die Web-Fassung
-scripts       Hilfsskripte für Web-Image und native Pakete
+scripts       Hilfsskripte für Web-Image, native Pakete und Store-Bilder
+fastlane      Texte und Bilder für den Eintrag bei Google Play
+docs          Anleitung für die Veröffentlichung bei Google Play
 ```
 
 Die native Hülle fügt nur drei Dinge hinzu: den Dateidialog zum Sichern, das
@@ -121,9 +123,10 @@ Systemen läuft; Windows und Android unter Debian 13 wegen NSIS ≥ 3.09):
 
 ```sh
 bash scripts/build-native.sh linux windows android   # Ergebnis in release/
+bash scripts/build-native.sh play                    # App-Bundle für Google Play
 ```
 
-Werkzeuge, SDKs und Kompilate bleiben in `.cache/` (rund 7 GB, anderer Ort
+Werkzeuge, SDKs und Kompilate bleiben in `.cache/` (rund 10 GB, anderer Ort
 über `IPA_CACHE`), damit weitere Läufe schnell sind. Für Linux entsteht neben
 `.deb` und `.rpm` ein Archiv ohne Paketverwaltung:
 `tar -xzf ipa-editor-linux-x86_64.tar.gz -C ~/.local --strip-components=1`.
@@ -137,6 +140,23 @@ Für eine signierte Android-APK erwartet das Skript `ANDROID_KEYSTORE`
 (Pfad zur Keystore-Datei), `ANDROID_KEYSTORE_PASSWORD` und `ANDROID_KEY_ALIAS`;
 ohne diese Angaben entsteht eine unsignierte APK (`ipa-editor-unsigned.apk`). Updates lassen sich nur über
 eine APK mit demselben Schlüssel einspielen.
+
+### Google Play
+
+Das Ziel `play` baut `ipa-editor.aab` mit den Architekturen arm64, armv7 und
+x86_64 und signiert es mit demselben Schlüssel (bei Play ist das der
+Upload-Schlüssel). Texte, Symbol, Vorschaugrafik und Bildschirmfotos für den
+Store-Eintrag liegen in `fastlane/metadata/android`; die Schritte in der Play
+Console beschreibt [docs/play-store.md](docs/play-store.md).
+
+## Datenschutz
+
+Die Anwendung erhebt keine Daten und baut von sich aus keine Verbindungen auf.
+Die Erklärung dazu steht in der App (Menü → Datenschutz) und als eigenständige
+Seite `crates/web/assets/privacy.html` (für die öffentliche Adresse, die Google
+Play verlangt). Der Text steht einmal in
+`crates/web/src/texts.rs`; `python3 scripts/privacy-page.py` erzeugt daraus
+die Seite, die CI prüft, dass beide zusammenpassen.
 
 ## Betrieb im Homelab
 

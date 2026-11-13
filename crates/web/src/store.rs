@@ -99,6 +99,7 @@ pub enum Dialog {
     None,
     Settings,
     Help,
+    Privacy,
 }
 
 #[derive(Clone, Copy)]

@@ -212,6 +212,7 @@ pub fn Menu() -> impl IntoView {
                 <hr />
                 {item(store, "settings", "Einstellungen", "Settings", move || store.dialog.set(Dialog::Settings))}
                 {item(store, "help", "Hilfe", "Help", move || store.dialog.set(Dialog::Help))}
+                {item(store, "shield", "Datenschutz", "Privacy", move || store.dialog.set(Dialog::Privacy))}
             </div>
         </Show>
     }
@@ -321,14 +322,20 @@ pub fn Dialogs() -> impl IntoView {
                 <div class="sheet" role="dialog" aria-modal="true">
                     <div class="shead">
                         <strong>
-                            {move || if store.dialog.get() == Dialog::Help { store.t("Hilfe", "Help") } else { store.t("Einstellungen", "Settings") }}
+                            {move || match store.dialog.get() {
+                                Dialog::Help => store.t("Hilfe", "Help"),
+                                Dialog::Privacy => store.t("Datenschutz", "Privacy"),
+                                _ => store.t("Einstellungen", "Settings"),
+                            }}
                         </strong>
                         <button type="button" class="ib" aria-label=move || store.t("Schließen", "Close") on:click=move |_| close()>{icon("close")}</button>
                     </div>
                     <div class="sbody">
-                        <Show when=move || store.dialog.get() == Dialog::Help fallback=|| view! { <SettingsBody /> }>
-                            <article class="md" on:click=on_help_click inner_html=move || markdown::render(texts::help(store.en()))></article>
-                        </Show>
+                        {move || match store.dialog.get() {
+                            Dialog::Help => view! { <article class="md" on:click=on_help_click inner_html=markdown::render(texts::help(store.en()))></article> }.into_any(),
+                            Dialog::Privacy => view! { <article class="md" inner_html=markdown::render(texts::privacy(store.en()))></article> }.into_any(),
+                            _ => view! { <SettingsBody /> }.into_any(),
+                        }}
                     </div>
                 </div>
             </div>
