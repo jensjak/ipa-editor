@@ -7,6 +7,15 @@ und läuft ohne Server: im Browser als WebAssembly (auch offline, installierbar
 als PWA) und als eigenständiges Programm unter Windows (x64 und ARM64), Linux
 und Android.
 
+<p align="center">
+  <img src="fastlane/metadata/android/de-DE/images/tenInchScreenshots/1-konsonanten.png" alt="IPA-Editor: Markdown-Editor mit Vorschau und IPA-Palette (Konsonanten)" width="100%">
+</p>
+<p align="center">
+  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/3-vorschau.png" alt="Vorschau auf dem Handy" width="24%">
+  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/2-vokale.png" alt="Vokaltrapez auf dem Handy" width="24%">
+  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/5-suche-dunkel.png" alt="Zeichensuche im dunklen Design" width="24%">
+</p>
+
 Nachfolger des alten Electron-Programms von 2021 (Branch
 [`electron-2021`](https://github.com/jensjak/ipa-editor/tree/electron-2021), Release v1.0); das teegrüne
 Aussehen mit dem orangefarbenen IPA-Knopf stammt von dort.
