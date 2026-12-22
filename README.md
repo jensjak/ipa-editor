@@ -7,14 +7,15 @@ und läuft ohne Server: im Browser als WebAssembly (auch offline, installierbar
 als PWA) und als eigenständiges Programm unter Windows (x64 und ARM64), Linux
 und Android.
 
-Nachfolger des alten Electron-Programms
-[jensjak/ipa-editor](https://github.com/jensjak/ipa-editor); das teegrüne
+Nachfolger des alten Electron-Programms von 2021 (Branch
+[`electron-2021`](https://github.com/jensjak/ipa-editor/tree/electron-2021), Release v1.0); das teegrüne
 Aussehen mit dem orangefarbenen IPA-Knopf stammt von dort.
 
 ## Herunterladen
 
 Fertige Pakete für Windows (x64, ARM64), Linux und Android liegen unter
-[Releases](https://github.com/jensjak/ipa-editor/releases).
+[Releases](https://github.com/jensjak/ipa-editor/releases), jeweils mit `SHA256SUMS` zum Prüfen. Die
+Web-Fassung lässt sich selbst hosten (siehe unten).
 
 ## Was er kann
 
@@ -158,11 +159,6 @@ Play verlangt). Der Text steht einmal in
 `crates/web/src/texts.rs`; `python3 scripts/privacy-page.py` erzeugt daraus
 die Seite, die CI prüft, dass beide zusammenpassen.
 
-## Betrieb im Homelab
-
-Jeder Push auf `main` läuft durch `.gitea/workflows/pruefen.yml`: Kern testen,
-Web-Bündel bauen, Image `ipa-editor:latest` auf docker-gaia bauen und den
-Container tauschen (Port 8330). Fehler meldet ntfy (Repo-Secret `NTFY_TOKEN`).
 
 ## Lizenzen
 

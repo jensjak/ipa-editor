@@ -12,8 +12,8 @@ env:
   RUSTUP_MAX_RETRIES: 10
 
 jobs:
-  # Kern testen, Web-Fassung bauen und (nur bei Push auf main) auf docker-gaia ausrollen.
-  # Der Runner reicht den Docker-Socket von docker-gaia durch; Portainer kann ueber den Agent nicht bauen.
+  # Kern testen, Web-Fassung bauen und (nur bei Push auf main) auf dem eigenen Docker-Host ausrollen.
+  # Der Runner reicht den Docker-Socket des Hosts durch.
   pruefen:
     runs-on: ubuntu-24.04
     steps:

@@ -1,6 +1,4 @@
-# Container "ipa-editor" auf docker-gaia (Projektname ipa-editor).
-# Das Image baut die CI direkt auf docker-gaia (Portainer kann ueber den Agent nicht bauen)
-# und tauscht danach selbst den Container (docker compose -p ipa-editor up -d).
+# Web-Fassung als Container (statische Seite mit nginx). Bauen: docker build -t ipa-editor . ; Start: docker compose up -d
 # Keine Daten im Container: Dokumente liegen im Browser des jeweiligen Geraets.
 services:
   ipa-editor:
