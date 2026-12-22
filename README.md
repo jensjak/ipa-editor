@@ -16,7 +16,7 @@ und Android.
   <img src="docs/screenshots/handy-suche-dunkel.png" alt="Zeichensuche im dunklen Design" width="24%">
 </p>
 
-Nachfolger des alten Electron-Programms von 2021 (Branch
+Nachfolger des alten Electron-Programms von 2021 (Tag
 [`electron-2021`](https://github.com/jensjak/ipa-editor/tree/electron-2021), Release v1.0); das teegrüne
 Aussehen mit dem orangefarbenen IPA-Knopf stammt von dort.
 
