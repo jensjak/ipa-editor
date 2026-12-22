@@ -3,8 +3,8 @@
 #
 #   bash scripts/build-native.sh [linux] [windows] [android] [play]
 #
-# Ohne Angabe: linux, windows und android. "play" baut das App-Bundle (.aab)
-# für Google Play mit den Architekturen arm64, armv7 und x86_64.
+# Ohne Angabe: linux, windows und android. "play" baut ein Android-App-Bundle (.aab)
+# mit den Architekturen arm64, armv7 und x86_64.
 #
 # Voraussetzungen: Docker und ein fertiges Web-Bündel in dist/
 # (cd crates/web && trunk build --release). Der Quelltext wird nur gelesen;
@@ -127,7 +127,7 @@ if [ "$MODE" = apk ]; then
     cp "$APK" /out/ipa-editor-unsigned.apk
   fi
 else
-  # Für Google Play: alle üblichen Architekturen in einem Bundle, Play verteilt
+  # App-Bundle: alle üblichen Architekturen in einem Bundle, der Store verteilt
   # daraus je Gerät die passende APK.
   rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
   build --aab --target aarch64 armv7 x86_64

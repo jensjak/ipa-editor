@@ -8,12 +8,12 @@ als PWA) und als eigenständiges Programm unter Windows (x64 und ARM64), Linux
 und Android.
 
 <p align="center">
-  <img src="fastlane/metadata/android/de-DE/images/tenInchScreenshots/1-konsonanten.png" alt="IPA-Editor: Markdown-Editor mit Vorschau und IPA-Palette (Konsonanten)" width="100%">
+  <img src="docs/screenshots/tablet-konsonanten.png" alt="IPA-Editor: Markdown-Editor mit Vorschau und IPA-Palette (Konsonanten)" width="100%">
 </p>
 <p align="center">
-  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/3-vorschau.png" alt="Vorschau auf dem Handy" width="24%">
-  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/2-vokale.png" alt="Vokaltrapez auf dem Handy" width="24%">
-  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/5-suche-dunkel.png" alt="Zeichensuche im dunklen Design" width="24%">
+  <img src="docs/screenshots/handy-vorschau.png" alt="Vorschau auf dem Handy" width="24%">
+  <img src="docs/screenshots/handy-vokale.png" alt="Vokaltrapez auf dem Handy" width="24%">
+  <img src="docs/screenshots/handy-suche-dunkel.png" alt="Zeichensuche im dunklen Design" width="24%">
 </p>
 
 Nachfolger des alten Electron-Programms von 2021 (Branch
@@ -82,9 +82,8 @@ crates/web    ipa-web    Oberfläche mit Leptos, wird zu WebAssembly gebaut (Tru
 src-tauri     ipa-editor Hülle mit Tauri 2 für Windows, Linux und Android;
                          bettet das fertige Web-Bündel (dist/) ein
 deploy        nginx-Vorlage für die Web-Fassung
-scripts       Hilfsskripte für Web-Image, native Pakete und Store-Bilder
-fastlane      Texte und Bilder für den Eintrag bei Google Play
-docs          Anleitung für die Veröffentlichung bei Google Play
+scripts       Hilfsskripte für Web-Image, native Pakete und Datenschutzseite
+docs          Bildschirmfotos für diese README
 ```
 
 Die native Hülle fügt nur drei Dinge hinzu: den Dateidialog zum Sichern, das
@@ -133,7 +132,6 @@ Systemen läuft; Windows und Android unter Debian 13 wegen NSIS ≥ 3.09):
 
 ```sh
 bash scripts/build-native.sh linux windows android   # Ergebnis in release/
-bash scripts/build-native.sh play                    # App-Bundle für Google Play
 ```
 
 Werkzeuge, SDKs und Kompilate bleiben in `.cache/` (rund 10 GB, anderer Ort
@@ -151,23 +149,14 @@ Für eine signierte Android-APK erwartet das Skript `ANDROID_KEYSTORE`
 ohne diese Angaben entsteht eine unsignierte APK (`ipa-editor-unsigned.apk`). Updates lassen sich nur über
 eine APK mit demselben Schlüssel einspielen.
 
-### Google Play
-
-Das Ziel `play` baut `ipa-editor.aab` mit den Architekturen arm64, armv7 und
-x86_64 und signiert es mit demselben Schlüssel (bei Play ist das der
-Upload-Schlüssel). Texte, Symbol, Vorschaugrafik und Bildschirmfotos für den
-Store-Eintrag liegen in `fastlane/metadata/android`; die Schritte in der Play
-Console beschreibt [docs/play-store.md](docs/play-store.md).
 
 ## Datenschutz
 
 Die Anwendung erhebt keine Daten und baut von sich aus keine Verbindungen auf.
 Die Erklärung dazu steht in der App (Menü → Datenschutz) und als eigenständige
-Seite `crates/web/assets/privacy.html` (für die öffentliche Adresse, die Google
-Play verlangt). Der Text steht einmal in
+Seite `crates/web/assets/privacy.html`. Der Text steht einmal in
 `crates/web/src/texts.rs`; `python3 scripts/privacy-page.py` erzeugt daraus
 die Seite, die CI prüft, dass beide zusammenpassen.
-
 
 ## Lizenzen
 
